@@ -12,7 +12,7 @@ Idle keys need an explicit lifecycle. The query selects event-time timeouts, so 
 
 <!-- snippet: 05-stateful/src/main/java/teaching/Main.java#state-timeouts -->
 
-[Open Main.java on GitHub (lines 102-110)](../src/main/java/teaching/Main.java#L102-L110)
+[Open Main.java on GitHub (lines 103-111)](../src/main/java/teaching/Main.java#L103-L111)
 
 ```java
     static String withTimeout(String user, Iterator<Row> clicks, GroupState<Long> state) {

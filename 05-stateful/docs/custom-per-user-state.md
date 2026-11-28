@@ -12,7 +12,7 @@ When a built-in aggregate does not fit a business rule, keyed state gives your f
 
 <!-- snippet: 05-stateful/src/main/java/teaching/Main.java#custom-per-user-state -->
 
-[Open Main.java on GitHub (lines 88-98)](../src/main/java/teaching/Main.java#L88-L98)
+[Open Main.java on GitHub (lines 89-99)](../src/main/java/teaching/Main.java#L89-L99)
 
 ```java
     static UserUpdate countUser(Iterator<Row> clicks, GroupState<Long> state) {

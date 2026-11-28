@@ -77,7 +77,8 @@ public class Main {
                 .groupByKey((MapFunction<Row, String>) row -> row.getAs("userId"), Encoders.STRING())
                 .mapGroupsWithState((MapGroupsWithStateFunction<String, Row, Long, String>) Main::withTimeout,
                         Encoders.LONG(), Encoders.STRING(), GroupStateTimeout.EventTimeTimeout())
-                .writeStream().trigger(Trigger.AvailableNow()).option("checkpointLocation", checkpoint)
+                .writeStream().outputMode("update").trigger(Trigger.AvailableNow())
+                .option("checkpointLocation", checkpoint)
                 .foreachBatch((Dataset<String> batch, Long id) -> updates.addAll(batch.collectAsList()))
                 .start();
     }

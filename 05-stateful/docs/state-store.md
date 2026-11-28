@@ -12,7 +12,7 @@ State has to survive executor and query restarts. Spark keeps versioned state fo
 
 <!-- snippet: 05-stateful/src/main/java/teaching/Main.java#state-store -->
 
-[Open Main.java on GitHub (lines 114-117)](../src/main/java/teaching/Main.java#L114-L117)
+[Open Main.java on GitHub (lines 115-118)](../src/main/java/teaching/Main.java#L115-L118)
 
 ```java
     static long stateRows(StreamingQuery query) {
