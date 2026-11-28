@@ -1,6 +1,6 @@
 # Clickstream Structured Streaming
 
-Seven standalone Java projects teach how to collect click events in Kafka and process them with Spark Structured Streaming. Start with project 01 if Kafka is new to you, or jump to a concept below. Each project creates and seeds its own topic; you do not need the HTTP service or any earlier project running.
+Seven standalone Java projects to collect click events in Kafka and process them with Spark Structured Streaming. 
 
 ## Prerequisites
 
