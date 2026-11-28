@@ -12,15 +12,15 @@ Append mode publishes a window after the watermark passes its end. The demo adva
 
 <!-- snippet: 04-event-time/src/main/java/teaching/Main.java#late-events -->
 
-[Open Main.java on GitHub (lines 82-87)](../src/main/java/teaching/Main.java#L82-L87)
+[Open Main.java on GitHub (lines 40-45)](../src/main/java/teaching/Main.java#L40-L45)
 
 ```java
-    static StreamingQuery finalWindows(Dataset<Row> clicks, String checkpoint, List<Row> closed) throws Exception {
-        return tumbling(withWatermark(clicks)).writeStream().outputMode("append")
-                .option("checkpointLocation", checkpoint).trigger(Trigger.AvailableNow())
-                .foreachBatch((Dataset<Row> batch, Long id) -> closed.addAll(batch.collectAsList()))
-                .start();
-    }
+            demo.send(topic, "too-late", "ana", "/home", "10:00:20");
+            var lateQuery = finalWindows(clicks, checkpoint, closed);
+            Demo.finish(lateQuery);
+            long dropped = Arrays.stream(lateQuery.recentProgress())
+                    .flatMap(progress -> Arrays.stream(progress.stateOperators()))
+                    .mapToLong(operator -> operator.numRowsDroppedByWatermark()).sum();
 ```
 
 <!-- /snippet -->

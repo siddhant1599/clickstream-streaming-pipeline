@@ -12,7 +12,7 @@ A restart should not read committed ranges again. Spark stores source offsets an
 
 <!-- snippet: 03-streaming-basics/src/main/java/teaching/Main.java#checkpoints-with-restart -->
 
-[Open Main.java on GitHub (lines 70-76)](../src/main/java/teaching/Main.java#L70-L76)
+[Open Main.java on GitHub (lines 76-82)](../src/main/java/teaching/Main.java#L76-L82)
 
 ```java
     static StreamingQuery start(Dataset<Row> clicks, String checkpoint, List<String> delivered) throws Exception {

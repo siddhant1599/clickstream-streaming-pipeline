@@ -2,7 +2,6 @@ package teaching;
 
 import static org.apache.spark.sql.functions.col;
 import static org.apache.spark.sql.functions.from_json;
-import static teaching.Demo.SCHEMA;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +11,8 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.streaming.DataStreamWriter;
 import org.apache.spark.sql.streaming.StreamingQuery;
 import org.apache.spark.sql.streaming.Trigger;
+import org.apache.spark.sql.types.DataTypes;
+import org.apache.spark.sql.types.StructType;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -49,7 +50,12 @@ public class Main {
 
     // region parsing-json-with-a-schema
     static Dataset<Row> parse(Dataset<Row> kafka) {
-        return kafka.select(from_json(col("value").cast("string"), SCHEMA).as("click"))
+        var schema = new StructType()
+                .add("eventId", DataTypes.StringType)
+                .add("userId", DataTypes.StringType)
+                .add("page", DataTypes.StringType)
+                .add("eventTime", DataTypes.TimestampType);
+        return kafka.select(from_json(col("value").cast("string"), schema).as("click"))
                 .select("click.*");
     }
     // endregion

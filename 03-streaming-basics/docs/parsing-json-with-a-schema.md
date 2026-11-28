@@ -8,15 +8,20 @@
 binary value -> string -> structured click columns
 ```
 
-Kafka does not assign meaning to the value bytes. Cast to a string and use `from_json` with the named types in `Demo.SCHEMA`, including a timestamp for `eventTime`; selecting `click.*` turns the parsed struct into ordinary columns.
+Kafka does not assign meaning to the value bytes. Cast to a string and use `from_json` with the named types in the schema, including a timestamp for `eventTime`; selecting `click.*` turns the parsed struct into ordinary columns.
 
 <!-- snippet: 03-streaming-basics/src/main/java/teaching/Main.java#parsing-json-with-a-schema -->
 
-[Open Main.java on GitHub (lines 51-54)](../src/main/java/teaching/Main.java#L51-L54)
+[Open Main.java on GitHub (lines 52-60)](../src/main/java/teaching/Main.java#L52-L60)
 
 ```java
     static Dataset<Row> parse(Dataset<Row> kafka) {
-        return kafka.select(from_json(col("value").cast("string"), SCHEMA).as("click"))
+        var schema = new StructType()
+                .add("eventId", DataTypes.StringType)
+                .add("userId", DataTypes.StringType)
+                .add("page", DataTypes.StringType)
+                .add("eventTime", DataTypes.TimestampType);
+        return kafka.select(from_json(col("value").cast("string"), schema).as("click"))
                 .select("click.*");
     }
 ```

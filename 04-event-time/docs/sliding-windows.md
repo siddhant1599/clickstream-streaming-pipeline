@@ -13,7 +13,7 @@ Sliding windows summarize overlapping periods. With a one-minute width and a 30-
 
 <!-- snippet: 04-event-time/src/main/java/teaching/Main.java#sliding-windows -->
 
-[Open Main.java on GitHub (lines 70-72)](../src/main/java/teaching/Main.java#L70-L72)
+[Open Main.java on GitHub (lines 73-75)](../src/main/java/teaching/Main.java#L73-L75)
 
 ```java
     static Dataset<Row> sliding(Dataset<Row> clicks) {

@@ -53,7 +53,7 @@ public class Main {
                     && salted.filter(col("userId").equalTo("ana")).first().getLong(1) == 4,
                     "Salted aggregation should preserve counts");
             System.out.println("Shuffle partitions: 3; hot user ana has 4 clicks after salting");
-            recover(demo.read(topic), demo.path("checkpoints/recovery"));
+            recover(clicks, demo.path("checkpoints/recovery"));
         }
     }
 
@@ -101,27 +101,28 @@ public class Main {
 
     // region failure-recovery
     static void recover(Dataset<Row> clicks, String checkpoint) throws Exception {
-        List<Long> attempted = new ArrayList<>();
+        List<Long> delivered = new ArrayList<>();
         try {
             Demo.finish(clicks.writeStream().trigger(Trigger.AvailableNow())
                     .option("checkpointLocation", checkpoint)
                     .foreachBatch((Dataset<Row> batch, Long id) -> {
-                        attempted.add(id);
-                        throw new IllegalStateException(FAILURE);
+                        if (id == 1) throw new IllegalStateException(FAILURE);
+                        delivered.add(id);
                     }).start());
             throw new IllegalStateException("Expected demo failure");
         } catch (StreamingQueryException expected) {
             if (!expected.getMessage().contains(FAILURE)) throw expected;
         }
+        Demo.expect(delivered.equals(List.of(0L)), "Expected batch 0 to commit before batch 1 failed");
         List<Long> recovered = new ArrayList<>();
         Demo.finish(clicks.writeStream().trigger(Trigger.AvailableNow())
                 .option("checkpointLocation", checkpoint)
                 .foreachBatch((Dataset<Row> batch, Long id) -> {
-                    Demo.expect(batch.count() == 5, "Expected all five rows in the retried batch");
+                    Demo.expect(batch.count() == (id == 1 ? 2 : 1), "Unexpected recovered range");
                     recovered.add(id);
                 }).start());
-        Demo.expect(attempted.equals(List.of(0L)) && recovered.equals(attempted), "Expected batch 0 to retry");
-        System.out.println("Failure recovery: retried batch 0 with 5 rows");
+        Demo.expect(recovered.equals(List.of(1L, 2L)), "Expected recovery without replaying batch 0");
+        System.out.println("Failure recovery: skipped committed batch 0, retried batch 1, completed batch 2");
     }
     // endregion
 }

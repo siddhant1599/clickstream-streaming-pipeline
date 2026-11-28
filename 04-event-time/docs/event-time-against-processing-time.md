@@ -12,7 +12,7 @@ An old click can arrive in a new batch. Event time comes from the producer; proc
 
 <!-- snippet: 04-event-time/src/main/java/teaching/Main.java#event-time-against-processing-time -->
 
-[Open Main.java on GitHub (lines 58-60)](../src/main/java/teaching/Main.java#L58-L60)
+[Open Main.java on GitHub (lines 61-63)](../src/main/java/teaching/Main.java#L61-L63)
 
 ```java
     static Dataset<Row> withBothClocks(Dataset<Row> clicks) {

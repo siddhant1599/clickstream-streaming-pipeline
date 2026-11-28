@@ -12,7 +12,7 @@ Output mode selects which result rows go to the sink. Complete mode emits the en
 
 <!-- snippet: 03-streaming-basics/src/main/java/teaching/Main.java#output-modes -->
 
-[Open Main.java on GitHub (lines 64-66)](../src/main/java/teaching/Main.java#L64-L66)
+[Open Main.java on GitHub (lines 70-72)](../src/main/java/teaching/Main.java#L70-L72)
 
 ```java
     static DataStreamWriter<Row> mode(DataStreamWriter<Row> aggregated) {

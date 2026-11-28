@@ -12,7 +12,7 @@ A micro-batch processes a bounded range of offsets as one Spark job plan. `Avail
 
 <!-- snippet: 03-streaming-basics/src/main/java/teaching/Main.java#triggers-and-micro-batches -->
 
-[Open Main.java on GitHub (lines 58-60)](../src/main/java/teaching/Main.java#L58-L60)
+[Open Main.java on GitHub (lines 64-66)](../src/main/java/teaching/Main.java#L64-L66)
 
 ```java
     static Trigger microBatches() {

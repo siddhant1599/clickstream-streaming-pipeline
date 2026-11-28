@@ -12,12 +12,17 @@ Idle keys need an explicit lifecycle. The query selects event-time timeouts, so 
 
 <!-- snippet: 05-stateful/src/main/java/teaching/Main.java#state-timeouts -->
 
-[Open Main.java on GitHub (lines 102-105)](../src/main/java/teaching/Main.java#L102-L105)
+[Open Main.java on GitHub (lines 102-110)](../src/main/java/teaching/Main.java#L102-L110)
 
 ```java
-    static String expire(String user, GroupState<Long> state) {
-        state.remove();
-        return user + " timed out";
+    static String withTimeout(String user, Iterator<Row> clicks, GroupState<Long> state) {
+        if (state.hasTimedOut()) {
+            state.remove();
+            return user + " timed out";
+        }
+        var update = countUser(clicks, state);
+        state.setTimeoutTimestamp(update.latest() + 60_000);
+        return user + " count=" + update.count();
     }
 ```
 

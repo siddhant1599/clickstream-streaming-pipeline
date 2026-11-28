@@ -16,7 +16,7 @@ The command starts the root Kafka broker if needed, builds this project with its
 Progress batch=0 input=2 durationMs=<milliseconds>
 Rate-limited input batches: [2, 2, 1]
 Shuffle partitions: 3; hot user ana has 4 clicks after salting
-Failure recovery: retried batch 0 with 5 rows
+Failure recovery: skipped committed batch 0, retried batch 1, completed batch 2
 ```
 
 ## Concepts

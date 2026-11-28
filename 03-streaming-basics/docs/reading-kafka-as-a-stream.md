@@ -12,7 +12,7 @@ Spark treats new Kafka records as new rows in an input table. The Kafka source r
 
 <!-- snippet: 03-streaming-basics/src/main/java/teaching/Main.java#reading-kafka-as-a-stream -->
 
-[Open Main.java on GitHub (lines 42-47)](../src/main/java/teaching/Main.java#L42-L47)
+[Open Main.java on GitHub (lines 43-48)](../src/main/java/teaching/Main.java#L43-L48)
 
 ```java
     static Dataset<Row> readKafka(SparkSession spark, String topic) {

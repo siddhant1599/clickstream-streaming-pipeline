@@ -1,8 +1,5 @@
 package teaching;
 
-import static org.apache.spark.sql.functions.col;
-import static org.apache.spark.sql.functions.from_json;
-
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -13,20 +10,11 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.streaming.StreamingQuery;
-import org.apache.spark.sql.types.DataTypes;
-import org.apache.spark.sql.types.StructType;
 
 final class Demo implements AutoCloseable {
     static final String BROKER = "localhost:9092";
-    static final StructType SCHEMA = new StructType()
-            .add("eventId", DataTypes.StringType)
-            .add("userId", DataTypes.StringType)
-            .add("page", DataTypes.StringType)
-            .add("eventTime", DataTypes.TimestampType);
     final SparkSession spark;
     private final KafkaProducer<String, String> producer;
     private final Path work;
@@ -61,16 +49,6 @@ final class Demo implements AutoCloseable {
                 {"eventId":"%s","userId":"%s","page":"%s","eventTime":"2025-01-01T%sZ"}"""
                 .formatted(id, user, page, time);
         producer.send(new ProducerRecord<>(topic, user, json)).get(10, TimeUnit.SECONDS);
-    }
-
-    Dataset<Row> read(String topic) {
-        return parse(spark.readStream().format("kafka").option("kafka.bootstrap.servers", BROKER)
-                .option("subscribe", topic).option("startingOffsets", "earliest").load());
-    }
-
-    static Dataset<Row> parse(Dataset<Row> kafka) {
-        return kafka.select(from_json(col("value").cast("string"), SCHEMA).as("click"))
-                .select("click.*");
     }
 
     String path(String name) {

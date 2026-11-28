@@ -35,12 +35,15 @@ public class Main {
             Demo.finish(finalWindows(clicks, checkpoint, closed));
             demo.send(topic, "advance", "ana", "/home", "10:05:00");
             Demo.finish(finalWindows(clicks, checkpoint, closed));
+
+            // region late-events
             demo.send(topic, "too-late", "ana", "/home", "10:00:20");
             var lateQuery = finalWindows(clicks, checkpoint, closed);
             Demo.finish(lateQuery);
             long dropped = Arrays.stream(lateQuery.recentProgress())
                     .flatMap(progress -> Arrays.stream(progress.stateOperators()))
                     .mapToLong(operator -> operator.numRowsDroppedByWatermark()).sum();
+            // endregion
             Demo.expect(closed.size() == 1 && closed.get(0).getLong(1) == 2 && dropped == 1,
                     "Expected one closed window with two clicks and one late drop");
             System.out.println("Closed 10:00 window: 2 clicks; dropped late events: " + dropped);
@@ -78,12 +81,10 @@ public class Main {
     }
     // endregion
 
-    // region late-events
     static StreamingQuery finalWindows(Dataset<Row> clicks, String checkpoint, List<Row> closed) throws Exception {
         return tumbling(withWatermark(clicks)).writeStream().outputMode("append")
                 .option("checkpointLocation", checkpoint).trigger(Trigger.AvailableNow())
                 .foreachBatch((Dataset<Row> batch, Long id) -> closed.addAll(batch.collectAsList()))
                 .start();
     }
-    // endregion
 }

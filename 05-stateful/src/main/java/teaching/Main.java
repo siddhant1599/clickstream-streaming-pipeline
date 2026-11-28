@@ -75,16 +75,17 @@ public class Main {
     static StreamingQuery runUsers(Dataset<Row> clicks, String checkpoint, List<String> updates) throws Exception {
         return clicks.withWatermark("eventTime", "30 seconds")
                 .groupByKey((MapFunction<Row, String>) row -> row.getAs("userId"), Encoders.STRING())
-                .mapGroupsWithState((MapGroupsWithStateFunction<String, Row, Long, String>) Main::countUser,
+                .mapGroupsWithState((MapGroupsWithStateFunction<String, Row, Long, String>) Main::withTimeout,
                         Encoders.LONG(), Encoders.STRING(), GroupStateTimeout.EventTimeTimeout())
                 .writeStream().trigger(Trigger.AvailableNow()).option("checkpointLocation", checkpoint)
                 .foreachBatch((Dataset<String> batch, Long id) -> updates.addAll(batch.collectAsList()))
                 .start();
     }
 
+    record UserUpdate(long count, long latest) {}
+
     // region custom-per-user-state
-    static String countUser(String user, Iterator<Row> clicks, GroupState<Long> state) {
-        if (state.hasTimedOut()) return expire(user, state);
+    static UserUpdate countUser(Iterator<Row> clicks, GroupState<Long> state) {
         long count = state.exists() ? state.get() : 0;
         long latest = 0;
         while (clicks.hasNext()) {
@@ -93,15 +94,19 @@ public class Main {
             count++;
         }
         state.update(count);
-        state.setTimeoutTimestamp(latest + 60_000);
-        return user + " count=" + count;
+        return new UserUpdate(count, latest);
     }
     // endregion
 
     // region state-timeouts
-    static String expire(String user, GroupState<Long> state) {
-        state.remove();
-        return user + " timed out";
+    static String withTimeout(String user, Iterator<Row> clicks, GroupState<Long> state) {
+        if (state.hasTimedOut()) {
+            state.remove();
+            return user + " timed out";
+        }
+        var update = countUser(clicks, state);
+        state.setTimeoutTimestamp(update.latest() + 60_000);
+        return user + " count=" + update.count();
     }
     // endregion
 

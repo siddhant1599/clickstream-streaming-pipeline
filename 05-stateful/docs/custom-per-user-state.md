@@ -8,15 +8,14 @@
 (user, new clicks, previous count) -> next count
 ```
 
-When a built-in aggregate does not fit a business rule, keyed state gives your function the previous value and this batch's rows for one key. This demo updates a running count per user and sets an expiration time based on the latest observed click.
+When a built-in aggregate does not fit a business rule, keyed state gives your function the previous value and this batch's rows for one key. This demo reads the old count, counts the new clicks, and saves the resulting total for the next batch.
 
 <!-- snippet: 05-stateful/src/main/java/teaching/Main.java#custom-per-user-state -->
 
-[Open Main.java on GitHub (lines 86-98)](../src/main/java/teaching/Main.java#L86-L98)
+[Open Main.java on GitHub (lines 88-98)](../src/main/java/teaching/Main.java#L88-L98)
 
 ```java
-    static String countUser(String user, Iterator<Row> clicks, GroupState<Long> state) {
-        if (state.hasTimedOut()) return expire(user, state);
+    static UserUpdate countUser(Iterator<Row> clicks, GroupState<Long> state) {
         long count = state.exists() ? state.get() : 0;
         long latest = 0;
         while (clicks.hasNext()) {
@@ -25,8 +24,7 @@ When a built-in aggregate does not fit a business rule, keyed state gives your f
             count++;
         }
         state.update(count);
-        state.setTimeoutTimestamp(latest + 60_000);
-        return user + " count=" + count;
+        return new UserUpdate(count, latest);
     }
 ```
 

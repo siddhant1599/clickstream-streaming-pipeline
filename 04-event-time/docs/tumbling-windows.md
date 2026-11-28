@@ -12,7 +12,7 @@ Tumbling windows group timestamps into fixed, non-overlapping buckets. A click a
 
 <!-- snippet: 04-event-time/src/main/java/teaching/Main.java#tumbling-windows -->
 
-[Open Main.java on GitHub (lines 64-66)](../src/main/java/teaching/Main.java#L64-L66)
+[Open Main.java on GitHub (lines 67-69)](../src/main/java/teaching/Main.java#L67-L69)
 
 ```java
     static Dataset<Row> tumbling(Dataset<Row> clicks) {

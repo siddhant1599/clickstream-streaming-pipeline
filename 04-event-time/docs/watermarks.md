@@ -12,7 +12,7 @@ Some event-time operations have to retain state for out-of-order arrivals. Spark
 
 <!-- snippet: 04-event-time/src/main/java/teaching/Main.java#watermarks -->
 
-[Open Main.java on GitHub (lines 76-78)](../src/main/java/teaching/Main.java#L76-L78)
+[Open Main.java on GitHub (lines 79-81)](../src/main/java/teaching/Main.java#L79-L81)
 
 ```java
     static Dataset<Row> withWatermark(Dataset<Row> clicks) {
