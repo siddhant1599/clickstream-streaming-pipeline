@@ -49,7 +49,7 @@ public class Main {
             var grouped = snapshot.groupBy("userId").count();
             Demo.expect(grouped.javaRDD().getNumPartitions() == 3, "Expected three shuffle partitions");
             var salted = saltedCounts(snapshot);
-            Demo.expect(salted.exceptAll(grouped).isEmpty() && grouped.exceptAll(salted).isEmpty()
+            Demo.expect(salted.orderBy("userId").collectAsList().equals(grouped.orderBy("userId").collectAsList())
                     && salted.filter(col("userId").equalTo("ana")).first().getLong(1) == 4,
                     "Salted aggregation should preserve counts");
             System.out.println("Shuffle partitions: 3; hot user ana has 4 clicks after salting");
